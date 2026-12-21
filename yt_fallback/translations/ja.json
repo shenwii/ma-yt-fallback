@@ -1,0 +1,18 @@
+{
+  "name": "YouTube Fallback",
+  "description": "Music Assistant 向けの YouTube 音声フォールバックプロバイダー。YouTube Data API v3 または API キー不要の InnerTube 検索に対応し、ライブ配信やショート動画を除外して yt-dlp で音声ストリームを抽出します。",
+  "config": {
+    "api_key": {
+      "label": "YouTube Data API v3 キー（任意）",
+      "description": "設定すると公式の YouTube Data API v3 で検索します。空欄の場合は API キー不要の InnerTube 検索を使用します。"
+    },
+    "cookies": {
+      "label": "YouTube Cookies（任意）",
+      "description": "Bot 対策や年齢制限がある場合に、yt-dlp のストリーム抽出へ渡す Netscape 形式（cookies.txt）の内容です。"
+    },
+    "min_duration": {
+      "label": "最小動画再生時間（秒）",
+      "description": "この秒数未満の動画（YouTube Shorts など）を検索結果から除外します。デフォルトは 60 秒です。"
+    }
+  }
+}

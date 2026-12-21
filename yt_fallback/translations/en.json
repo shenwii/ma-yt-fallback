@@ -1,0 +1,18 @@
+{
+  "name": "YouTube Fallback",
+  "description": "YouTube audio fallback provider for Music Assistant. Supports YouTube Data API v3 or keyless InnerTube search, filters out live streams and short clips, and extracts audio streams via yt-dlp.",
+  "config": {
+    "api_key": {
+      "label": "YouTube Data API v3 Key (Optional)",
+      "description": "If provided, search uses the official YouTube Data API v3. Leave empty to use keyless InnerTube search."
+    },
+    "cookies": {
+      "label": "YouTube Cookies (Optional)",
+      "description": "Netscape-format cookies.txt content passed to yt-dlp for stream extraction when bot-protection or age restrictions apply."
+    },
+    "min_duration": {
+      "label": "Minimum Video Duration (seconds)",
+      "description": "Videos shorter than this duration (e.g., YouTube Shorts) are filtered out from search results. Default is 60 seconds."
+    }
+  }
+}

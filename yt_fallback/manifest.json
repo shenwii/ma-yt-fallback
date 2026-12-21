@@ -1,0 +1,11 @@
+{
+  "type": "music",
+  "domain": "yt_fallback",
+  "name": "YouTube Fallback",
+  "description": "YouTube audio fallback provider for Music Assistant. Supports YouTube Data API v3 or keyless InnerTube search, filters out live streams and short clips, and extracts audio streams via yt-dlp.",
+  "codeowners": ["@shenwii"],
+  "requirements": ["yt-dlp>=2024.12.0"],
+  "documentation": "https://github.com/shenwii/ma-yt-fallback",
+  "multi_instance": false,
+  "builtin": false
+}

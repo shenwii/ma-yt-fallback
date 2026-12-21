@@ -1,0 +1,18 @@
+{
+  "name": "YouTube Fallback",
+  "description": "适用于 Music Assistant 的 YouTube 音频兜底源。支持 YouTube Data API v3 或免 Key 的 InnerTube 搜索，自动过滤直播流与短视频，并通过 yt-dlp 提取音频流。",
+  "config": {
+    "api_key": {
+      "label": "YouTube Data API v3 密钥（可选）",
+      "description": "填写后将使用官方 YouTube Data API v3 进行搜索；留空则使用免密钥的 InnerTube 搜索。"
+    },
+    "cookies": {
+      "label": "YouTube Cookies（可选）",
+      "description": "Netscape 格式的 cookies.txt 内容，当遇到风控验证或年龄限制时传递给 yt-dlp 用于音频流提取。"
+    },
+    "min_duration": {
+      "label": "最短视频时长（秒）",
+      "description": "时长小于该值的视频（例如 YouTube Shorts）将从搜索结果中过滤掉，默认为 60 秒。"
+    }
+  }
+}

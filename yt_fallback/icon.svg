@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF1E3C" />
+      <stop offset="100%" stop-color="#B00020" />
+    </linearGradient>
+    <linearGradient id="badge-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#F2F2F5" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded app icon background -->
+  <rect x="12" y="12" width="232" height="232" rx="52" fill="url(#bg-grad)" />
+  <rect x="12" y="12" width="232" height="232" rx="52" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="3" />
+
+  <!-- YouTube-style rounded pill frame -->
+  <rect x="44" y="68" width="168" height="120" rx="30" fill="url(#badge-grad)" />
+
+  <!-- Play triangle (left-center) -->
+  <path d="M 88 98 L 136 128 L 88 158 Z" fill="#D90429" />
+
+  <!-- Audio equalizer bars (right-center, representing audio fallback) -->
+  <rect x="148" y="112" width="10" height="32" rx="5" fill="#D90429" />
+  <rect x="166" y="98" width="10" height="60" rx="5" fill="#D90429" />
+  <rect x="184" y="118" width="10" height="20" rx="5" fill="#D90429" />
+</svg>
