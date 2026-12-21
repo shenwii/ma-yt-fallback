@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import asyncio
 from collections import OrderedDict
+from collections.abc import Sequence
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from music_assistant.models.music_provider import MusicProvider
@@ -19,7 +21,9 @@ from music_assistant_models.enums import (
 from music_assistant_models.errors import MediaNotFoundError
 from music_assistant_models.media_items import (
     Artist,
+    BrowseFolder,
     MediaItemImage,
+    MediaItemType,
     ProviderMapping,
     SearchResults,
     Track,
@@ -27,6 +31,7 @@ from music_assistant_models.media_items import (
 )
 from music_assistant_models.streamdetails import AudioFormat, StreamDetails
 
+from .history import HistoryStore
 from .models import YTVideo
 from .search import MIN_DURATION_DEFAULT, get_video_metadata, search_videos
 from .stream import LiveStreamNotSupportedError, StreamExtractionError, extract_stream_info
@@ -44,6 +49,7 @@ CONF_MIN_DURATION = "min_duration"
 _CACHE_MAX_SIZE = 500
 SUPPORTED_FEATURES = {
     ProviderFeature.SEARCH,
+    ProviderFeature.BROWSE,
 }
 
 
@@ -119,6 +125,14 @@ class YTFallbackProvider(MusicProvider):
     _cookies: str | None = None
     _min_duration: int = MIN_DURATION_DEFAULT
     _video_cache: OrderedDict[str, YTVideo]
+    _history: HistoryStore
+
+    def _resolve_history_path(self) -> Path:
+        """Determine persistent file path for playback history."""
+        storage_path = getattr(self.mass, "storage_path", None)
+        if storage_path:
+            return Path(str(storage_path)) / f"{self.instance_id}_history.json"
+        return Path(__file__).resolve().parent / f"{self.instance_id}_history.json"
 
     async def get_config_entries(self) -> tuple[ConfigEntry, ...]:
         """Return Config entries to configure this provider."""
@@ -138,6 +152,8 @@ class YTFallbackProvider(MusicProvider):
             else MIN_DURATION_DEFAULT
         )
         self._video_cache = OrderedDict()
+        self._history = HistoryStore(self._resolve_history_path())
+        await asyncio.to_thread(self._history.load)
 
     def _cache_video(self, video: YTVideo) -> None:
         """Store video metadata in a bounded LRU cache."""
@@ -230,6 +246,42 @@ class YTFallbackProvider(MusicProvider):
         self._cache_video(video)
         return self._video_to_track(video)
 
+    async def browse(self, path: str) -> Sequence[MediaItemType | BrowseFolder]:
+        """Browse provider folders (History)."""
+        subpath = path.split("://", 1)[1].strip("/") if "://" in path else path.strip("/")
+        if subpath == "history":
+            return [self._video_to_track(video) for video in self._history.list_items()]
+        return [
+            BrowseFolder(
+                item_id="history",
+                provider=self.instance_id,
+                path=f"{self.instance_id}://history",
+                name="History",
+            )
+        ]
+
+    async def _record_history(self, video_id: str, fallback_duration: int | None) -> None:
+        """Record a played video in persistent history."""
+        video = self._video_cache.get(video_id)
+        if video is None:
+            try:
+                video = await get_video_metadata(
+                    session=self.mass.http_session,
+                    video_id=video_id,
+                    api_key=self._api_key,
+                )
+            except Exception:  # noqa: BLE001
+                video = None
+        if video is None:
+            video = YTVideo(
+                video_id=video_id,
+                title=video_id,
+                channel="YouTube",
+                duration=fallback_duration or 0,
+            )
+        self._cache_video(video)
+        await asyncio.to_thread(self._history.record, video)
+
     async def get_stream_details(
         self,
         item_id: str,
@@ -245,6 +297,8 @@ class YTFallbackProvider(MusicProvider):
             )
         except (LiveStreamNotSupportedError, StreamExtractionError) as err:
             raise MediaNotFoundError(str(err)) from err
+
+        await self._record_history(item_id, stream_info.duration)
 
         return StreamDetails(
             provider=self.instance_id,
